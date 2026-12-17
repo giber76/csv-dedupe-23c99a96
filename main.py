@@ -5,6 +5,11 @@ per row (size trick, no has+add pair), join once. Header printed
 once unchanged, first occurrence of each exact duplicate data row
 kept in original order, one trailing empty line ignored, every
 output line newline-terminated.
+
+Revision: the output name is now built with slice(0, -3) instead of
+a regex replace (input names end in .in by spec), and the loop
+caches lines.length, trimming per-iteration property lookups in
+the hot path without changing semantics.
 """
 
 import os
@@ -17,12 +22,12 @@ for(const f of files){
   const lines=readFileSync('/input/'+f,'utf8').split('\\n');
   if(lines.at(-1)==='')lines.pop(); // ignore single trailing empty line
   const seen=new Set(),out=lines.length?[lines[0]]:[]; // header once, unchanged
-  for(let i=1;i<lines.length;i++){
+  for(let i=1,L=lines.length;i<L;i++){
     const row=lines[i],n=seen.size;
     seen.add(row);
     if(seen.size>n)out.push(row); // first occurrence only, order kept
   }
-  writeFileSync('/output/'+f.replace(/\\.in$/,'.out'),out.length?out.join('\\n')+'\\n':'');
+  writeFileSync('/output/'+f.slice(0,-3)+'.out',out.length?out.join('\\n')+'\\n':'');
 }
 """
 

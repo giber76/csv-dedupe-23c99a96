@@ -4,7 +4,9 @@
 `/output/entry.txt`. That program deduplicates CSV rows in one pass:
 header once unchanged, exact duplicate data rows removed keeping the
 first occurrence in original order, a single trailing empty line
-ignored, every output line ending in a newline.
+ignored, every output line ending in a newline. The hot loop caches
+the line count and the output filename is derived with a slice
+rather than a regex, keeping the sprint as lean as possible.
 
 Run: `python3 -P -s main.py`
 
